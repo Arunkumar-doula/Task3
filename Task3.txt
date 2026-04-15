@@ -1,0 +1,174 @@
+mysql> CREATE DATABASE ecommerce_db;
+Query OK, 1 row affected (0.04 sec)
+
+mysql> USE ecommerce_db;
+Database changed
+mysql> CREATE TABLE customers (
+    ->     customer_id INT PRIMARY KEY,
+    ->     customer_name VARCHAR(100),
+    ->     city VARCHAR(50)
+    -> ^C
+mysql> CREATE TABLE customers(
+    -> ^C
+mysql> CREATE TABLE customers (
+    ->     customer_id INT PRIMARY KEY,
+    ->     customer_name VARCHAR(100),
+    ->     city VARCHAR(50)
+    -> );
+Query OK, 0 rows affected (0.06 sec)
+
+mysql> CREATE TABLE orders (
+    ->     order_id INT PRIMARY KEY,
+    ->     customer_id INT,
+    ->     order_date DATE,
+    ->     amount DECIMAL(10,2),
+    ->     FOREIGN KEY (customer_id) REFERENCES customers(customer_id)
+    -> );
+Query OK, 0 rows affected (0.10 sec)
+
+mysql> show tables;
++------------------------+
+| Tables_in_ecommerce_db |
++------------------------+
+| customers              |
+| orders                 |
++------------------------+
+2 rows in set (0.00 sec)
+
+mysql> INSERT INTO customers VALUES
+    -> (1, 'Arun', 'Hyderabad'),
+    -> (2, 'Ravi', 'Chennai'),
+    -> (3, 'Sita', 'Bangalore');
+Query OK, 3 rows affected (0.04 sec)
+Records: 3  Duplicates: 0  Warnings: 0
+
+mysql> INSERT INTO orders VALUES
+    -> (101, 1, '2026-04-10', 2500.00),
+    -> (102, 2, '2026-04-11', 1800.50),
+    -> (103, 1, '2026-04-12', 3200.75);
+Query OK, 3 rows affected (0.04 sec)
+Records: 3  Duplicates: 0  Warnings: 0
+
+mysql> select * from customers;
++-------------+---------------+-----------+
+| customer_id | customer_name | city      |
++-------------+---------------+-----------+
+|           1 | Arun          | Hyderabad |
+|           2 | Ravi          | Chennai   |
+|           3 | Sita          | Bangalore |
++-------------+---------------+-----------+
+3 rows in set (0.00 sec)
+
+mysql> select * from orders;
++----------+-------------+------------+---------+
+| order_id | customer_id | order_date | amount  |
++----------+-------------+------------+---------+
+|      101 |           1 | 2026-04-10 | 2500.00 |
+|      102 |           2 | 2026-04-11 | 1800.50 |
+|      103 |           1 | 2026-04-12 | 3200.75 |
++----------+-------------+------------+---------+
+3 rows in set (0.00 sec)
+
+mysql> SELECT * FROM customers WHERE city = 'Hyderabad';
++-------------+---------------+-----------+
+| customer_id | customer_name | city      |
++-------------+---------------+-----------+
+|           1 | Arun          | Hyderabad |
++-------------+---------------+-----------+
+1 row in set (0.00 sec)
+
+mysql> SELECT * FROM orders ORDER BY amount DESC;
++----------+-------------+------------+---------+
+| order_id | customer_id | order_date | amount  |
++----------+-------------+------------+---------+
+|      103 |           1 | 2026-04-12 | 3200.75 |
+|      101 |           1 | 2026-04-10 | 2500.00 |
+|      102 |           2 | 2026-04-11 | 1800.50 |
++----------+-------------+------------+---------+
+3 rows in set (0.00 sec)
+
+mysql> SELECT customer_id, SUM(amount) AS total_spent
+    -> FROM orders
+    -> GROUP BY customer_id;
++-------------+-------------+
+| customer_id | total_spent |
++-------------+-------------+
+|           1 |     5700.75 |
+|           2 |     1800.50 |
++-------------+-------------+
+2 rows in set (0.00 sec)
+
+mysql> SELECT customer_id, AVG(amount) AS avg_spent
+    -> FROM orders
+    -> GROUP BY customer_id;
++-------------+-------------+
+| customer_id | avg_spent   |
++-------------+-------------+
+|           1 | 2850.375000 |
+|           2 | 1800.500000 |
++-------------+-------------+
+2 rows in set (0.00 sec)
+
+mysql> SELECT c.customer_name, o.order_id, o.amount
+    -> FROM customers c
+    -> INNER JOIN orders o
+    -> ON c.customer_id = o.customer_id;
++---------------+----------+---------+
+| customer_name | order_id | amount  |
++---------------+----------+---------+
+| Arun          |      101 | 2500.00 |
+| Arun          |      103 | 3200.75 |
+| Ravi          |      102 | 1800.50 |
++---------------+----------+---------+
+3 rows in set (0.00 sec)
+
+mysql> SELECT c.customer_name, o.order_id
+    -> FROM customers c
+    -> LEFT JOIN orders o
+    -> ON c.customer_id = o.customer_id;
++---------------+----------+
+| customer_name | order_id |
++---------------+----------+
+| Arun          |      101 |
+| Arun          |      103 |
+| Ravi          |      102 |
+| Sita          |     NULL |
++---------------+----------+
+4 rows in set (0.00 sec)
+
+mysql> SELECT customer_name
+    -> FROM customers
+    -> WHERE customer_id IN (
+    ->     SELECT customer_id
+    ->     FROM orders
+    ->     WHERE amount > 2000
+    -> );
++---------------+
+| customer_name |
++---------------+
+| Arun          |
++---------------+
+1 row in set (0.00 sec)
+
+mysql> CREATE VIEW customer_orders AS
+    -> SELECT c.customer_name, o.amount
+    -> FROM customers c
+    -> JOIN orders o
+    -> ON c.customer_id = o.customer_id;
+Query OK, 0 rows affected (0.04 sec)
+
+mysql> SELECT * FROM customer_orders;
++---------------+---------+
+| customer_name | amount  |
++---------------+---------+
+| Arun          | 2500.00 |
+| Arun          | 3200.75 |
+| Ravi          | 1800.50 |
++---------------+---------+
+3 rows in set (0.00 sec)
+
+mysql> CREATE INDEX idx_customer ON orders(customer_id);
+Query OK, 0 rows affected (0.10 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql>
